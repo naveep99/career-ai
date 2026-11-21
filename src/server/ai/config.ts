@@ -2,7 +2,7 @@
  * Server-side AI configuration, read from environment variables only.
  * Never import this from client code: it can see OPENAI_API_KEY.
  */
-export type AIPurpose = "coach" | "milestone_coach" | "project_coach" | "practice_eval" | "project_review";
+export type AIPurpose = "coach" | "milestone_coach" | "project_coach" | "practice_eval" | "project_review" | "onboarding" | "path_insights";
 export type AIMode = "openai" | "mock" | "unavailable";
 export type ReasoningEffort = "none" | "low" | "medium" | "high" | "xhigh" | "max";
 
@@ -109,6 +109,9 @@ export function loadAIConfig(env: Record<string, string | undefined> = process.e
       coach,
       milestone_coach: coach,
       project_coach: coach,
+      // Short, structured replies: one question at a time, a few tappable options.
+      onboarding: { ...coach, maxOutputTokens: int(env.CAREERAI_ONBOARDING_MAX_OUTPUT_TOKENS, 2_000, 256, 128_000) },
+      path_insights: { ...coach, maxOutputTokens: int(env.CAREERAI_ONBOARDING_MAX_OUTPUT_TOKENS, 2_000, 256, 128_000) },
       practice_eval: {
         model: env.CAREERAI_EVAL_MODEL?.trim() || model,
         effort: effort(env.CAREERAI_EVAL_EFFORT, "low"),

@@ -202,8 +202,13 @@ export function nextSlotFor(ctx: EngineContext): SlotId | null {
   return PLANS[ctx.situation].find((s) => !isFilled(s, ctx)) ?? null;
 }
 
+/** Every question in this situation's plan that hasn't been answered, skipped or already known, in order. */
+export function openSlots(ctx: EngineContext): SlotId[] {
+  return PLANS[ctx.situation].filter((s) => !isFilled(s, ctx));
+}
+
 /** Offer "That's enough for now" once the coach knows the essentials. */
-function canFinishEarly(ctx: EngineContext, next: SlotId | null): boolean {
+export function canFinishEarly(ctx: EngineContext, next: SlotId | null): boolean {
   const answered = ctx.answers.filter((a) => !a.skipped).length;
   return next !== null && answered >= 3 && !!ctx.profile.role;
 }
@@ -295,8 +300,8 @@ function answerQuestion(text: string, remaining: number): string {
 
 /* ---------------- The turn function ---------------- */
 
-const CLOSING = "I've pulled together what I understand so far. Have a look and correct anything I got wrong.";
-const CLOSING_EARLY = "Sure. I've got enough to start. Here's what I understand so far; correct anything I got wrong.";
+export const CLOSING = "I've pulled together what I understand so far. Have a look and correct anything I got wrong.";
+export const CLOSING_EARLY = "Sure. I've got enough to start. Here's what I understand so far; correct anything I got wrong.";
 
 export function withChips(ctx: EngineContext, slot: SlotId | null): string[] {
   if (!slot) return [];

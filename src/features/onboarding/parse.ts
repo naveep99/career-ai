@@ -49,6 +49,9 @@ const SKILLS: [RegExp, string][] = [
   [/project manag/i, "Project management"],
 ];
 
+/** Canonical skill names (what path matching recognises). */
+export const CANONICAL_SKILLS = Array.from(new Set(SKILLS.map(([, name]) => name)));
+
 const DIRECTIONS: [RegExp, { label: string; pathId?: string }][] = [
   [/product analy/i, { label: "Product analytics", pathId: "product-analyst" }],
   [/data scien|machine learning|\bml\b/i, { label: "Data science", pathId: "data-scientist" }],
