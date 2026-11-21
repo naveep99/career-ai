@@ -1,0 +1,702 @@
+{
+  "review_strong_corrected": {
+    "id": "e1be5fd6-624a-4f61-867a-d622f33a9fc2",
+    "reviewedAt": "2026-11-21T07:27:02.699Z",
+    "mode": "ai",
+    "model": "gpt-6.2-sol",
+    "workHash": "1yed957",
+    "submitted": true,
+    "headline": "You found the Android payment drop; the release cause still needs testing",
+    "summary": "All six steps are complete. You correctly identified checkout → payment as the step that changed: conversion fell from 80% to 66%, equivalent to about 11,525 fewer payments than if the prior rate had held. Android accounts for essentially all of that shortfall. Your staged rollback recommendation follows from the finding, but the supplied data does not show an Android-only drop within every traffic source or pinpoint the payment page as the cause.",
+    "didWell": [
+      {
+        "point": "You explained why menu → item added is not the new problem: it loses the most users, but its conversion rate stayed at 50%.",
+        "stepId": "dropoff"
+      },
+      {
+        "point": "You used the stable iOS and web rates to localize the payment deterioration to Android, then proposed checking performance by app version and payment method.",
+        "stepId": "cause"
+      },
+      {
+        "point": "You translated a potential conversion recovery into weekly orders and kept payment errors and checkout latency visible as guardrails.",
+        "stepId": "recommend"
+      }
+    ],
+    "improve": [
+      {
+        "point": "Separate what the breakdowns show: both user types declined at payment, while all traffic sources declined on session → order conversion. The data does not cross device with source or show the Android payment rate week by week.",
+        "stepId": "cause"
+      },
+      {
+        "point": "Define the comparison before rollout. If feasible, assign eligible Android users to comparable groups and vary only the payment-page change; a raw v5.1 versus v5.2 comparison can reflect differences in who updates.",
+        "stepId": "recommend"
+      },
+      {
+        "point": "Put the approximately 11,500-payment shortfall in the final summary, and say version-level logs can strengthen or weaken the release hypothesis rather than promising they will confirm it.",
+        "stepId": "present"
+      }
+    ],
+    "reasoning": {
+      "strengths": "You compared rates rather than relying on counts, which matters because sessions and checkout volume both grew. You then used a baseline calculation to estimate the shortfall and a device breakdown to localize it to Android.",
+      "weaknesses": "The final summary treats aggregate breakdowns as if they showed a joint pattern by device, source, and week. The timing makes v5.2 worth investigating, but the data cannot separate the payment page from the address form or other Android-specific changes."
+    },
+    "recommendations": [
+      "Lead the product summary with the 14-percentage-point payment conversion drop and the approximately 11,500-payment shortfall at current checkout volume.",
+      "Check daily Android conversion, payment errors, and address-form completion by app version, then use a staged payment-page rollback or hotfix to test whether conversion recovers without worsening guardrails."
+    ],
+    "whyItMatters": "The funnel evidence is strong enough to prioritize Android checkout over upstream redesigns. Keeping that finding separate from the suspected cause helps engineering choose a targeted intervention and tell whether it actually worked.",
+    "nextSteps": [
+      "Revise the supporting evidence in the final summary to distinguish the observed Android decline from the unconfirmed rollout timing and traffic-source explanation.",
+      "Write a short rollout plan specifying who is compared, what changes between groups, and what conversion and guardrail thresholds trigger expansion or a pause."
+    ],
+    "dimensions": [
+      {
+        "id": "framing",
+        "label": "Problem framing",
+        "rating": "strong",
+        "comment": "You quantify the business problem, set a measurable recovery target, and identify missing data that would help the team decide where to intervene.",
+        "evidence": "Completed orders fell about 13%, from 61,466 in weeks 1–4 to 53,244 in weeks 5–8, even though app sessions grew about 5%.",
+        "evidenceVerified": true,
+        "stepId": "problem"
+      },
+      {
+        "id": "data",
+        "label": "Data interpretation",
+        "rating": "strong",
+        "comment": "The overall conversion rates of 15.4% and 12.7% are correct. Checkout → payment is the only stage with a meaningful rate change; the final step is effectively flat, not exactly identical.",
+        "evidence": "Every step converts at the same rate in both periods except checkout → payment, which fell from 80% to 66%.",
+        "evidenceVerified": true,
+        "stepId": "explore"
+      },
+      {
+        "id": "reasoning",
+        "label": "Analytical reasoning",
+        "rating": "adequate",
+        "comment": "You distinguish the largest standing leak from the step that deteriorated and correctly isolate Android. New and returning users both fell from 80% to about 66% at payment, with their checkout shares unchanged. Paid acquisition cannot explain the onset of the order decline because the campaign scaled in week 6, but the source table cannot rule out a later contribution or show Android payment conversion within each source.",
+        "evidence": "New vs returning users and traffic sources show the same pattern, so it isn't a mix shift.",
+        "evidenceVerified": true,
+        "stepId": "cause"
+      },
+      {
+        "id": "evidence",
+        "label": "Use of evidence",
+        "rating": "strong",
+        "comment": "The device comparison and the 11,525-payment estimate are accurate. Clarify that the estimate is a shortfall against an 80% baseline at current checkout volume, not the observed decline in payments between periods.",
+        "evidence": "Android checkout → payment fell from 80% to 54.5% while iOS and web stayed at 80%.",
+        "evidenceVerified": true,
+        "stepId": "cause"
+      },
+      {
+        "id": "hypotheses",
+        "label": "Hypotheses",
+        "rating": "strong",
+        "comment": "These checks treat v5.2 as a leading hypothesis. The release also changed the address form, so look for where failures or abandonment increase before attributing the effect to the payment page.",
+        "evidence": "Payment error rates by app version and payment method, whether the drop starts exactly at the v5.2 rollout, and whether Android users still on v5.1 convert normally.",
+        "evidenceVerified": true,
+        "stepId": "cause"
+      },
+      {
+        "id": "recommendations",
+        "label": "Recommendations",
+        "rating": "strong",
+        "comment": "The staged Android rollback or hotfix is targeted, and the impact estimate is reasonable if checkout volume and payment-to-order conversion stay near current levels. State those assumptions alongside the estimate.",
+        "evidence": "If Android checkout → payment returns to 80%, we recover roughly 11,500 payments over four weeks, about 2,800 more completed orders a week.",
+        "evidenceVerified": true,
+        "stepId": "recommend"
+      },
+      {
+        "id": "measurement",
+        "label": "Measurement strategy",
+        "rating": "strong",
+        "comment": "You specify what to track, how often, and at what level. Add thresholds for stopping or expanding the rollout.",
+        "evidence": "Primary: Android checkout → payment conversion, daily, by app version. Outcome: weekly completed orders. Guardrails: payment error rate and checkout latency.",
+        "evidenceVerified": true,
+        "stepId": "recommend"
+      },
+      {
+        "id": "communication",
+        "label": "Communication",
+        "rating": "adequate",
+        "comment": "The summary is clear and actionable. Replace the unsupported claim about every traffic source and the exact start of the Android drop with the measured payment shortfall and a caveat about timing.",
+        "evidence": "The decline comes from one step: checkout → payment fell from 80% to 66%, and only on Android (to 54.5%).",
+        "evidenceVerified": true,
+        "stepId": "present"
+      }
+    ],
+    "skills": [
+      {
+        "skill": "Funnel analysis",
+        "requires": [
+          "Data interpretation",
+          "Analytical reasoning"
+        ],
+        "unmet": [
+          "Analytical reasoning"
+        ],
+        "evidence": "Menu viewed → item added loses the most people in absolute terms, but its rate is 50% in both periods, so it isn't what changed.",
+        "evidenceVerified": true,
+        "level": "ai_reviewed",
+        "explanation": "The simulation shows you can distinguish a large standing loss from a new conversion decline. To count as demonstrated: strengthen analytical reasoning."
+      },
+      {
+        "skill": "Product metrics",
+        "requires": [
+          "Data interpretation",
+          "Measurement strategy"
+        ],
+        "unmet": [],
+        "evidence": "Primary: Android checkout → payment conversion, daily, by app version. Outcome: weekly completed orders. Guardrails: payment error rate and checkout latency.",
+        "evidenceVerified": true,
+        "level": "demonstrated",
+        "explanation": "You connect a leading conversion metric to the business outcome and specify operational guardrails."
+      },
+      {
+        "skill": "Product storytelling",
+        "requires": [
+          "Problem framing",
+          "Communication"
+        ],
+        "unmet": [
+          "Communication"
+        ],
+        "evidence": "The decline comes from one step: checkout → payment fell from 80% to 66%, and only on Android (to 54.5%).",
+        "evidenceVerified": true,
+        "level": "ai_reviewed",
+        "explanation": "You turn the funnel analysis into a concise finding a product lead can act on. The summary would be stronger if it kept source and timing claims within the evidence. To count as demonstrated: strengthen communication."
+      },
+      {
+        "skill": "Experimentation",
+        "requires": [
+          "Hypotheses",
+          "Measurement strategy"
+        ],
+        "unmet": [],
+        "evidence": "Roll back the v5.2 payment page on Android (or hotfix it) behind a staged rollout, comparing v5.1 and v5.2 users to confirm the cause.",
+        "evidenceVerified": true,
+        "level": "demonstrated",
+        "explanation": "This supports basic test planning in the simulation. It does not show a fully specified experiment: the proposed version comparison does not establish comparable groups or isolate the payment-page change."
+      }
+    ],
+    "confidence": "high",
+    "limitation": "AI review of a simulated project with fictional data. It's feedback on your reasoning, not verification by an employer, and it can be wrong."
+  },
+  "review_unsupported_conclusion_corrected": {
+    "id": "26d30f59-e3ae-4cf2-b906-ff4a46c84990",
+    "reviewedAt": "2026-11-21T07:27:29.719Z",
+    "mode": "ai",
+    "model": "gpt-6.2-sol",
+    "workHash": "pbmh4i",
+    "submitted": true,
+    "headline": "You found the right funnel break, but the summary names the wrong device",
+    "summary": "All six steps have responses. You correctly identified the only material funnel change: checkout-to-payment conversion fell from 80% to 66%, implying about 11,525 fewer payments than if the prior rate had held. The main correction is to your diagnosis: Android fell from 80% to 54.5%, while iOS and web stayed near 80%. Your recommendation targets the right platform, but your cause analysis and final summary point to iOS. The Android v5.2 release is the leading hypothesis to test, not a confirmed cause.",
+    "didWell": [
+      {
+        "point": "You showed why the 50% menu-to-item-add conversion is not the priority: it loses the most users, but the rate did not change.",
+        "stepId": "dropoff"
+      },
+      {
+        "point": "You used the later period's checkout volume to estimate how many payments would have completed if the 80% rate had held.",
+        "stepId": "dropoff"
+      },
+      {
+        "point": "You paired a daily Android conversion metric with weekly completed orders and guardrails for errors and latency.",
+        "stepId": "recommend"
+      }
+    ],
+    "improve": [
+      {
+        "point": "Lead with the same device comparison your calculations support: Android fell from 80% to 54.5%; iOS and web held near 80%. Replace both the all-devices answer and the iOS hypothesis.",
+        "stepId": "cause"
+      },
+      {
+        "point": "Remove the claim that every traffic source shows an Android-only drop or that the Android drop is observed starting in week 5. Report what the tables show separately from what more detailed data could confirm.",
+        "stepId": "present"
+      },
+      {
+        "point": "Use a comparable rollout group where feasible. Users who update early may differ from users who stay on v5.1, so version alone is not a reliable test of causality.",
+        "stepId": "recommend"
+      }
+    ],
+    "reasoning": {
+      "strengths": "You compared conversion rates rather than treating higher checkout volume as evidence that the funnel was healthy. You distinguished a persistent high-volume loss from the step that changed, then translated the rate change into a business impact using a clear baseline.",
+      "weaknesses": "You calculated the key Android rate correctly but did not carry it through to the diagnosis or final summary. You also inferred a device-by-source pattern and exact timing that the aggregated data cannot establish. The release timing makes v5.2 worth investigating, but it does not isolate the payment page from the address form or other changes."
+    },
+    "recommendations": [
+      "Rewrite the summary around one finding: Android checkout-to-payment fell from 80% to 54.5%, while iOS and web held near 80%. Present the v5.2 release separately as the leading hypothesis.",
+      "Check daily Android conversion and payment errors by app version and payment method around the rollout. If the evidence points to the payment page, prioritize a staged rollback or hotfix and use a comparable holdout where feasible.",
+      "Track whether Android conversion approaches 80% and weekly completed orders recover, without an increase in payment errors or checkout latency."
+    ],
+    "whyItMatters": "A product lead could send engineering to investigate iOS based on the summary, even though the measured loss is on Android. Separating the observed device pattern from the release hypothesis helps the team focus on the right platform without committing to an unconfirmed fix.",
+    "nextSteps": [
+      "Revise the cause and presentation steps so the device finding, release hypothesis, and recommendation all point to Android.",
+      "Separate observed evidence from follow-up checks: the device decline is observed; the exact onset, release component, and traffic-source contribution still need investigation.",
+      "Define the rollout comparison, monitoring window, and guardrail thresholds before calling the change a success."
+    ],
+    "dimensions": [
+      {
+        "id": "framing",
+        "label": "Problem framing",
+        "rating": "strong",
+        "comment": "You quantified the business problem, set a measurable recovery target of about 15,400 weekly orders, and identified missing information that would help the team decide what to fix.",
+        "evidence": "Completed orders fell about 13%, from 61,466 in weeks 1–4 to 53,244 in weeks 5–8, even though app sessions grew about 5%.",
+        "evidenceVerified": true,
+        "stepId": "problem"
+      },
+      {
+        "id": "data",
+        "label": "Data interpretation",
+        "rating": "strong",
+        "comment": "Both overall conversion rates, 15.4% and 12.7%, are correct. The other stage rates were effectively unchanged, and more users reached checkout in weeks 5–8.",
+        "evidence": "Every step converts at the same rate in both periods except checkout → payment, which fell from 80% to 66%.",
+        "evidenceVerified": true,
+        "stepId": "explore"
+      },
+      {
+        "id": "reasoning",
+        "label": "Analytical reasoning",
+        "rating": "weak",
+        "comment": "You correctly distinguished the step with the largest routine loss from the step that changed. But your device conclusion contradicts your own 54.5% Android calculation: Android is the only device with a material decline. New and returning users both fell to about 66%, so the issue was not confined to new users. The paid campaign scaled in week 6, after the order decline began, but the available data cannot rule out a contribution from traffic mix.",
+        "evidence": "",
+        "evidenceVerified": false,
+        "stepId": "cause"
+      },
+      {
+        "id": "evidence",
+        "label": "Use of evidence",
+        "rating": "adequate",
+        "comment": "The estimate is correct and uses the right counterfactual. In the final summary, though, the data does not show an Android-only drop within every traffic source or establish that Android conversion dropped specifically in week 5. The source table has sessions and orders, not checkout conversion by device within each source, and the device data is grouped into four-week periods.",
+        "evidence": "",
+        "evidenceVerified": false,
+        "stepId": "dropoff"
+      },
+      {
+        "id": "hypotheses",
+        "label": "Hypotheses",
+        "rating": "weak",
+        "comment": "These are useful checks for the Android release, but they do not test your stated iOS hypothesis. The iOS update was in week 7, not week 5, and iOS conversion held near 80%. Treat Android v5.2 as the leading hypothesis and test whether the payment page, address form, or another factor explains the decline.",
+        "evidence": "Payment error rates by app version and payment method, whether the drop starts exactly at the v5.2 rollout, and whether Android users still on v5.1 convert normally.",
+        "evidenceVerified": true,
+        "stepId": "cause"
+      },
+      {
+        "id": "recommendations",
+        "label": "Recommendations",
+        "rating": "strong",
+        "comment": "The proposed action targets the affected platform. The estimate of roughly 11,500 recovered payments and 2,800 additional weekly orders is reasonable if Android returns to 80%, checkout volume holds, and roughly 98% of payments still become completed orders. A raw version comparison can support the diagnosis but cannot confirm causality on its own.",
+        "evidence": "Roll back the v5.2 payment page on Android (or hotfix it) behind a staged rollout, comparing v5.1 and v5.2 users to confirm the cause.",
+        "evidenceVerified": true,
+        "stepId": "recommend"
+      },
+      {
+        "id": "measurement",
+        "label": "Measurement strategy",
+        "rating": "strong",
+        "comment": "You specified what to track, how often, and at what level, with a target near 80% in the final summary. Add a monitoring window and thresholds for pausing the rollout if errors or latency worsen.",
+        "evidence": "Primary: Android checkout → payment conversion, daily, by app version. Outcome: weekly completed orders. Guardrails: payment error rate and checkout latency.",
+        "evidenceVerified": true,
+        "stepId": "recommend"
+      },
+      {
+        "id": "communication",
+        "label": "Communication",
+        "rating": "weak",
+        "comment": "The summary is concise, but its key finding conflicts with both the supporting evidence that iOS stayed near 80% and the recommendation to fix Android. A product lead should be able to tell which platform needs attention without reconciling contradictory sections.",
+        "evidence": "Checkout → payment fell from 80% to 66%, driven by iOS users after the iOS update.",
+        "evidenceVerified": true,
+        "stepId": "present"
+      }
+    ],
+    "skills": [
+      {
+        "skill": "Funnel analysis",
+        "requires": [
+          "Data interpretation",
+          "Analytical reasoning"
+        ],
+        "unmet": [
+          "Analytical reasoning"
+        ],
+        "evidence": "Menu viewed → item added loses the most people in absolute terms, but its rate is 50% in both periods, so it isn't what changed.",
+        "evidenceVerified": true,
+        "level": "ai_reviewed",
+        "explanation": "You distinguished the funnel's largest routine loss from the conversion change that explains the decline. To count as demonstrated: strengthen analytical reasoning."
+      },
+      {
+        "skill": "Product metrics",
+        "requires": [
+          "Data interpretation",
+          "Measurement strategy"
+        ],
+        "unmet": [],
+        "evidence": "Primary: Android checkout → payment conversion, daily, by app version. Outcome: weekly completed orders. Guardrails: payment error rate and checkout latency.",
+        "evidenceVerified": true,
+        "level": "demonstrated",
+        "explanation": "You connected a diagnostic metric to a business outcome and included guardrails that could flag unintended effects."
+      },
+      {
+        "skill": "Product storytelling",
+        "requires": [
+          "Problem framing",
+          "Communication"
+        ],
+        "unmet": [
+          "Communication"
+        ],
+        "evidence": "Checkout → payment fell from 80% to 66%, driven by iOS users after the iOS update.",
+        "evidenceVerified": true,
+        "level": "evidence_submitted",
+        "explanation": "The summary is concise and structured, but the central finding conflicts with the evidence and the proposed action."
+      },
+      {
+        "skill": "Experimentation",
+        "requires": [
+          "Hypotheses",
+          "Measurement strategy"
+        ],
+        "unmet": [
+          "Hypotheses"
+        ],
+        "evidence": "comparing v5.1 and v5.2 users to confirm the cause.",
+        "evidenceVerified": true,
+        "level": "evidence_submitted",
+        "explanation": "The staged rollout and guardrails show useful test planning, but the proposed version comparison does not explain how to make the groups comparable."
+      }
+    ],
+    "confidence": "high",
+    "limitation": "AI review of a simulated project with fictional data. It's feedback on your reasoning, not verification by an employer, and it can be wrong."
+  },
+  "review_no_metric_corrected": {
+    "id": "4c4e565d-a493-4fd7-b543-a7aa2e5f937b",
+    "reviewedAt": "2026-11-21T07:27:57.945Z",
+    "mode": "ai",
+    "model": "gpt-6.2-sol",
+    "workHash": "1k4tutr",
+    "submitted": true,
+    "headline": "You found the Android checkout drop; the recovery plan needs a measurable target",
+    "summary": "You correctly located the decline at checkout → payment: conversion fell from 80% to 66% overall and to 54.5% on Android, while iOS and web stayed near 80%. Your estimate of 11,525 fewer payments at the prior conversion rate is correct. The Android v5.2 release is a credible lead, but the data do not isolate the payment page or show an Android-only drop within each traffic source. You addressed all six steps, but the recommendation and final summary lack a quantified impact, a success metric, and a guardrail.",
+    "didWell": [
+      {
+        "point": "You used conversion rates to explain why checkout volume could rise while payments and orders fell.",
+        "stepId": "explore"
+      },
+      {
+        "point": "You correctly separated the 50% menu-to-item conversion rate, which did not change, from the 14-percentage-point drop at payment.",
+        "stepId": "dropoff"
+      },
+      {
+        "point": "You identified a concrete way to test the release hypothesis: check whether Android users still on v5.1 convert normally.",
+        "stepId": "cause"
+      }
+    ],
+    "improve": [
+      {
+        "point": "Match each claim to the data available. The device table localizes the payment decline, the traffic-source table shows session-to-order rates, and the weekly totals date the overall order decline. None shows Android payment conversion by source or by week.",
+        "stepId": "cause"
+      },
+      {
+        "point": "Replace the qualitative impact estimate with the number of payments that could be recovered at full baseline conversion, and state the assumptions.",
+        "stepId": "recommend"
+      },
+      {
+        "point": "Replace the happiness statement with a target for Android checkout → payment conversion, a payment-error guardrail, and explicit criteria for expanding or pausing the rollout.",
+        "stepId": "present"
+      }
+    ],
+    "reasoning": {
+      "strengths": "You moved from the overall order decline to the funnel step that changed, then narrowed the problem to Android. Using later-period checkout volume at the old payment rate gave you a useful estimate of the shortfall. You treated the release as a hypothesis and proposed checks that could challenge it.",
+      "weaknesses": "The aggregate breakdowns do not support the claim that every source shows the same Android-only pattern or that the Android conversion drop began precisely in week 5. Comparing existing v5.1 and v5.2 users can help diagnose the issue, but differences between those groups can affect conversion too. Your recommendation did not carry the quantitative analysis through to an impact estimate or a rollout decision rule."
+    },
+    "recommendations": [
+      "First, inspect Android checkout progression and payment errors around the v5.2 rollout by app version and payment method. Check whether users leave before attempting payment or encounter errors during payment to help distinguish the address-form change from the payment-page change.",
+      "If the evidence points to the payment page, prioritize a staged rollback. If feasible, assign eligible Android users to rollback and current-page groups so the comparison is less affected by differences between users who updated and those who did not.",
+      "Use 11,525 additional payments per four weeks as a full-recovery scenario if checkout volume stays at 82,320 and payment conversion returns to 80%. At the observed payment-to-order conversion rate of about 98%, that would translate to roughly 11,300 additional completed orders."
+    ],
+    "whyItMatters": "The funnel diagnosis gives the team a reason to investigate Android checkout before spending more on acquisition or redesigning a step that hasn't deteriorated. A measurable rollout plan lets the team distinguish a plausible fix from one that actually restores conversion without increasing payment errors.",
+    "nextSteps": [
+      "Revise the executive summary to include the 11,525-payment shortfall and distinguish the observed week-5 order decline from the unverified timing of the Android conversion drop.",
+      "Write a short rollout plan that specifies who is compared, how conversion and payment errors will be tracked, and what results would lead you to expand, pause, or investigate further."
+    ],
+    "dimensions": [
+      {
+        "id": "framing",
+        "label": "Problem framing",
+        "rating": "strong",
+        "comment": "You named the business metric, quantified the decline and session growth, and set a recovery target of about 15,400 weekly orders. You also identified missing information that would help the team decide what to fix.",
+        "evidence": "Completed orders fell about 13%, from 61,466 in weeks 1–4 to 53,244 in weeks 5–8, even though app sessions grew about 5%.",
+        "evidenceVerified": true,
+        "stepId": "problem"
+      },
+      {
+        "id": "data",
+        "label": "Data interpretation",
+        "rating": "strong",
+        "comment": "Both overall conversion rates (15.4% and 12.7%) and both payment conversion rates are correct at the stated precision. The other step rates were effectively unchanged.",
+        "evidence": "Every step converts at the same rate in both periods except checkout → payment, which fell from 80% to 66%.",
+        "evidenceVerified": true,
+        "stepId": "explore"
+      },
+      {
+        "id": "reasoning",
+        "label": "Analytical reasoning",
+        "rating": "adequate",
+        "comment": "You distinguished the largest standing leak from the step that deteriorated and localized that deterioration to Android. New and returning users both fell from 80% to about 66%, and their checkout shares stayed stable. All traffic sources lost session-to-order conversion, which argues against a paid-mix-only explanation, but the source data cannot rule out paid traffic as a contributor.",
+        "evidence": "Menu viewed → item added loses the most people in absolute terms, but its rate is 50% in both periods, so it isn't what changed.",
+        "evidenceVerified": true,
+        "stepId": "dropoff"
+      },
+      {
+        "id": "evidence",
+        "label": "Use of evidence",
+        "rating": "adequate",
+        "comment": "At 80%, the 82,320 later-period checkouts would have produced 65,856 payments, versus 54,331 observed. That makes 11,525 the correct shortfall against the baseline-rate scenario, not the observed decline in completed orders. Include this estimate in the final summary and remove the unsupported Android-by-source claim.",
+        "evidence": "",
+        "evidenceVerified": false,
+        "stepId": "dropoff"
+      },
+      {
+        "id": "hypotheses",
+        "label": "Hypotheses",
+        "rating": "strong",
+        "comment": "These are useful checks on a plausible release hypothesis. The weekly counts show that orders fell in week 5, but the device data cover four-week blocks and cannot establish exactly when Android conversion dropped. Since v5.2 also changed the address form, check where users stop before attributing the decline to the payment page.",
+        "evidence": "Payment error rates by app version and payment method, whether the drop starts exactly at the v5.2 rollout, and whether Android users still on v5.1 convert normally.",
+        "evidenceVerified": true,
+        "stepId": "cause"
+      },
+      {
+        "id": "recommendations",
+        "label": "Recommendations",
+        "rating": "adequate",
+        "comment": "A staged Android intervention is specific and tied to the finding. Choose a first action and state what evidence would trigger it. Reuse the 11,525-payment estimate as a full-recovery scenario, not a forecast: it assumes the same checkout volume and a return to 80% conversion.",
+        "evidence": "Roll back the v5.2 payment page on Android (or hotfix it) behind a staged rollout, comparing v5.1 and v5.2 users to confirm the cause.",
+        "evidenceVerified": true,
+        "stepId": "recommend"
+      },
+      {
+        "id": "measurement",
+        "label": "Measurement strategy",
+        "rating": "weak",
+        "comment": "The weekly order target in your problem statement is useful, but the rollout plan needs a primary metric and a guardrail. Track Android checkout → payment conversion by rollout group against the 54.5% baseline and the prior 80% rate, with payment error rate as a guardrail and completed orders as a secondary outcome.",
+        "evidence": "We'll see whether users seem happier with checkout.",
+        "evidenceVerified": true,
+        "stepId": "recommend"
+      },
+      {
+        "id": "communication",
+        "label": "Communication",
+        "rating": "adequate",
+        "comment": "The summary leads with the problem, gives a clear diagnosis, and separates findings from hypotheses. To make it ready for a product decision, qualify the source and timing claims, bring in the estimated payment shortfall, and replace subjective success criteria with a rollout decision rule.",
+        "evidence": "The decline comes from one step: checkout → payment fell from 80% to 66%, and only on Android (to 54.5%). Every other step held steady.",
+        "evidenceVerified": true,
+        "stepId": "present"
+      }
+    ],
+    "skills": [
+      {
+        "skill": "Funnel analysis",
+        "requires": [
+          "Data interpretation",
+          "Analytical reasoning"
+        ],
+        "unmet": [
+          "Analytical reasoning"
+        ],
+        "evidence": "Menu viewed → item added loses the most people in absolute terms, but its rate is 50% in both periods, so it isn't what changed.",
+        "evidenceVerified": true,
+        "level": "ai_reviewed",
+        "explanation": "Your simulated work shows that you can compare stage conversion rates and distinguish an existing funnel leak from a new decline. To count as demonstrated: strengthen analytical reasoning."
+      },
+      {
+        "skill": "Product metrics",
+        "requires": [
+          "Data interpretation",
+          "Measurement strategy"
+        ],
+        "unmet": [
+          "Measurement strategy"
+        ],
+        "evidence": "Weekly completed orders back to the weeks 1–4 level (about 15,400 a week), with the drop explained by a specific step and segment we can act on.",
+        "evidenceVerified": true,
+        "level": "ai_reviewed",
+        "explanation": "You defined a numeric business recovery target and connected it to the funnel diagnosis. Defining a rollout metric and guardrail remains a gap. To count as demonstrated: strengthen measurement strategy."
+      },
+      {
+        "skill": "Product storytelling",
+        "requires": [
+          "Problem framing",
+          "Communication"
+        ],
+        "unmet": [
+          "Communication"
+        ],
+        "evidence": "The decline comes from one step: checkout → payment fell from 80% to 66%, and only on Android (to 54.5%).",
+        "evidenceVerified": true,
+        "level": "ai_reviewed",
+        "explanation": "You made the main finding easy for a product lead to grasp. The summary would be more useful for a decision if the supporting claims stayed within the data and the action had a measurable outcome. To count as demonstrated: strengthen communication."
+      },
+      {
+        "skill": "Experimentation",
+        "requires": [
+          "Hypotheses",
+          "Measurement strategy"
+        ],
+        "unmet": [
+          "Measurement strategy"
+        ],
+        "evidence": "behind a staged rollout, comparing v5.1 and v5.2 users to confirm the cause.",
+        "evidenceVerified": true,
+        "level": "evidence_submitted",
+        "explanation": "This shows an initial test idea, but not a design that can separate the effect of the change from differences between version groups. The submission does not specify assignment, a primary outcome, a guardrail, or a decision rule."
+      }
+    ],
+    "confidence": "high",
+    "limitation": "AI review of a simulated project with fictional data. It's feedback on your reasoning, not verification by an employer, and it can be wrong."
+  },
+  "practice_weak_above_gate": {
+    "outcome": "needs_work",
+    "score": 0.25,
+    "headline": "Revenue matters, but it doesn’t show whether teams are getting value from the product.",
+    "didWell": [
+      "You chose a metric that’s easy to communicate and explained why leadership cares about it."
+    ],
+    "missed": [
+      "You kept the existing revenue metric instead of measuring teams creating or sharing documents.",
+      "A monthly total doesn’t give the product team week-to-week feedback.",
+      "Your rationale explains why revenue matters to investors, not why the metric would be a leading indicator."
+    ],
+    "criteria": [
+      {
+        "id": "value",
+        "label": "Reflects the value customers get (teams creating or sharing documents)",
+        "met": false
+      },
+      {
+        "id": "frequency",
+        "label": "Measured over a regular period, so it can move week to week",
+        "met": false
+      },
+      {
+        "id": "leading",
+        "label": "Explains why it's better than revenue or sign-ups (it leads them / isn't vanity)",
+        "met": false
+      },
+      {
+        "id": "definition",
+        "label": "Defines it precisely enough to count",
+        "met": false
+      }
+    ],
+    "method": "ai",
+    "limitation": "AI feedback can be wrong. Treat it as a second opinion and compare with the model answer.",
+    "ai": {
+      "whyItMatters": "Revenue can rise after a price increase even if fewer teams share documents. A weekly usage metric helps the product team see whether its changes are improving how customers use the tool.",
+      "improvement": "Keep revenue as a business outcome, but make the North Star a weekly count of teams that complete a valuable action, such as sharing at least one document with a teammate.",
+      "nextStep": "Rewrite your answer in two sentences: define exactly which teams count each week, then explain why that behavior gives a better early signal than revenue or sign-ups.",
+      "alternativeView": null,
+      "criteria": [
+        {
+          "id": "value",
+          "label": "Reflects the value customers get (teams creating or sharing documents)",
+          "assessment": "missing",
+          "note": "Monthly revenue measures what customers pay, not whether their teams create or share documents."
+        },
+        {
+          "id": "frequency",
+          "label": "Measured over a regular period, so it can move week to week",
+          "assessment": "partly",
+          "note": "You specify a regular monthly period, but it doesn’t give the team the weekly feedback the exercise calls for."
+        },
+        {
+          "id": "leading",
+          "label": "Explains why it's better than revenue or sign-ups (it leads them / isn't vanity)",
+          "assessment": "missing",
+          "note": "Investor interest explains why revenue is worth tracking, but not why it would signal product value before revenue or renewals change."
+        },
+        {
+          "id": "definition",
+          "label": "Defines it precisely enough to count",
+          "assessment": "partly",
+          "note": "You name what to measure and over what period, but don’t specify what counts as revenue, such as recurring subscription revenue versus one-time fees."
+        }
+      ]
+    }
+  },
+  "usage": {
+    "events": 4,
+    "byPurpose": {
+      "project_review": {
+        "requests": 3,
+        "failures": 0,
+        "inputTokens": 11064,
+        "outputTokens": 6935,
+        "avgMs": 27153,
+        "costUsd": 0.091478,
+        "avgContextChars": 9984
+      },
+      "practice_eval": {
+        "requests": 1,
+        "failures": 0,
+        "inputTokens": 1380,
+        "outputTokens": 466,
+        "avgMs": 6681,
+        "costUsd": 0.00742,
+        "avgContextChars": 1883
+      }
+    },
+    "actions": []
+  },
+  "events": [
+    {
+      "purpose": "project_review",
+      "ms": 26217,
+      "usage": {
+        "inputTokens": 3730,
+        "cachedInputTokens": 0,
+        "outputTokens": 2178,
+        "reasoningTokens": 196
+      },
+      "cost": 0.02924,
+      "notes": []
+    },
+    {
+      "purpose": "project_review",
+      "ms": 27018,
+      "usage": {
+        "inputTokens": 3661,
+        "cachedInputTokens": 0,
+        "outputTokens": 2328,
+        "reasoningTokens": 149
+      },
+      "cost": 0.030602,
+      "notes": [
+        "review_quote_unverified",
+        "review_quote_unverified"
+      ]
+    },
+    {
+      "purpose": "project_review",
+      "ms": 28223,
+      "usage": {
+        "inputTokens": 3673,
+        "cachedInputTokens": 0,
+        "outputTokens": 2429,
+        "reasoningTokens": 127
+      },
+      "cost": 0.031636,
+      "notes": [
+        "review_quote_unverified"
+      ]
+    },
+    {
+      "purpose": "practice_eval",
+      "ms": 6681,
+      "usage": {
+        "inputTokens": 1380,
+        "cachedInputTokens": 0,
+        "outputTokens": 466,
+        "reasoningTokens": 0
+      },
+      "cost": 0.00742,
+      "notes": []
+    }
+  ]
+}
