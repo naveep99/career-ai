@@ -8,6 +8,7 @@ import type {
   MilestoneStatus,
   PracticeProgress,
   OnboardingState,
+  PathInsights,
   Profile,
   ProjectProgress,
   Roadmap,
@@ -45,6 +46,8 @@ export interface UserData {
   skills: Skill[];
   threads: Record<string, CoachThread>;
   journey: JourneyEvent[];
+  /** AI insights for the Explore cards (cached per profile/skills/hours) */
+  pathInsights: PathInsights | null;
 }
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
@@ -73,6 +76,7 @@ export function freshUserData(): UserData {
     skills: [],
     threads: {},
     journey: [],
+    pathInsights: null,
   };
 }
 
@@ -253,5 +257,6 @@ export function demoUserData(): UserData {
       { id: uid(), text: "Started working with your coach", at: daysAgo(21) },
       { id: uid(), text: "Chose Product Analyst as your goal", at: daysAgo(14) },
     ],
+    pathInsights: null,
   };
 }

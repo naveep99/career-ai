@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAppStore } from "@/store";
-import { comparisonRows, recommendPaths } from "./personalize";
+import { comparisonRows } from "./personalize";
+import { usePersonalPaths } from "./usePersonalPaths";
 import { durationLabel, generateRoadmap, scheduleRoadmap } from "@/features/roadmap/generate";
 import { PageHeader, Screen, ScrollBody, StickyFooter } from "@/components/ui/Screen";
 import { Button } from "@/components/ui/Button";
@@ -29,7 +30,7 @@ export function PathDetailScreen({ pathId }: { pathId: string }) {
   const selectPath = useAppStore((s) => s.selectPath);
   const [sheet, setSheet] = useState(false);
 
-  const ranked = recommendPaths(profile, skills, hours);
+  const { paths: ranked } = usePersonalPaths();
   const p = ranked.find((r) => r.path.id === pathId)!;
   const other = ranked.find((r) => r.path.id !== pathId)!;
   const { path } = p;

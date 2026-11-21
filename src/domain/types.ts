@@ -225,6 +225,8 @@ export interface OnboardingAnswer {
   messageIndex: number;
   /** Carried over from an earlier conversation (situation changed); not undoable */
   carried?: boolean;
+  /** Reply options shown when this question was asked (restored by "Change my answer") */
+  chips?: string[];
 }
 
 export interface OnboardingState {
@@ -242,6 +244,12 @@ export interface OnboardingState {
 }
 
 /* ---------- Career paths ---------- */
+
+/** AI ranking and wording for the Explore cards, for one set of inputs (see pathsKey). */
+export interface PathInsights {
+  key: string;
+  paths: { id: string; fitTag: string; whyFit: string }[];
+}
 
 export interface SkillRequirement {
   name: string;

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAppStore } from "@/store";
 import { getPath } from "@/data/paths";
 import { getProject } from "@/data/projects";
-import { personalizePath } from "@/features/exploration/personalize";
+import { pathsKey, personalizePath } from "@/features/exploration/personalize";
 import { generateRoadmap, scheduleRoadmap } from "@/features/roadmap/generate";
 import { PageHeader, Screen, ScrollBody, StickyFooter } from "@/components/ui/Screen";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -28,6 +28,7 @@ export function GoalScreen() {
   const skills = useAppStore((s) => s.skills);
   const hours = useAppStore((s) => s.hoursPerWeek);
   const confirmGoal = useAppStore((s) => s.confirmGoal);
+  const insights = useAppStore((s) => s.pathInsights);
   const [sheet, setSheet] = useState(false);
 
   const pathId = selectedPathId ?? goal?.pathId ?? null;
@@ -49,7 +50,10 @@ export function GoalScreen() {
     );
   }
 
-  const p = personalizePath(path, profile, skills, hours);
+  // Same "why it may fit" the Explore card showed (AI), when it was written for this profile.
+  const rule = personalizePath(path, profile, skills, hours);
+  const ai = insights?.key === pathsKey(profile, skills, hours) ? insights.paths.find((x) => x.id === path.id) : undefined;
+  const p = ai ? { ...rule, whyFit: ai.whyFit } : rule;
   const plan = generateRoadmap(path, skills, profile.learningStyle);
   const schedule = scheduleRoadmap(plan, hours);
   const project = getProject(path.projectId);

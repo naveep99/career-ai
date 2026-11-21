@@ -6,7 +6,7 @@
 UI (React, client)
   │  existing seams: CoachService · evaluateWrittenRemote · reviewProjectRemote      src/services/*
   ▼
-POST /api/ai/{coach,evaluate,review}   size limit · rate limit · Zod request schema   src/app/api/ai/*, src/server/ai/http.ts
+POST /api/ai/{coach,evaluate,review,onboarding,paths}   size limit · rate limit · Zod request schema   src/app/api/ai/*, src/server/ai/http.ts
   ▼
 Orchestrator (coach | practice evaluation | project review)                          src/server/ai/orchestrators/*
   ├─ Context builder: task-specific sections, char budget, untrusted fencing         src/server/ai/context/*
@@ -124,6 +124,13 @@ The model output for coach turns (`CoachTurnSchema`) separates natural language 
 - **Rubrics:** each project can define its own (`ProjectContent.review`). The funnel project has 8 dimensions: framing, data interpretation, reasoning, evidence, hypotheses, recommendations, measurement and communication. Projects without one get a rubric derived from their own completion criteria.
 - **Staleness:** the review stores the `workHash` of the work it saw. If the work changes afterwards, the page says the review is out of date and offers "Review again"; skill evidence isn't applied to work that wasn't reviewed.
 
+## 7a. Onboarding chat and Explore paths
+
+Full design: `docs/design/ai-onboarding-and-explore.md`.
+
+- **Onboarding** (`/api/ai/onboarding`, `src/server/ai/orchestrators/onboarding.ts`). Each turn returns the same `OnboardingTurn` the chat screen already renders. The model (`onboarding_turn` schema) writes 1–2 one-sentence bubbles, extracts a `ProfilePatch` from the answer, names the next question's slot and suggests 2–4 reply options. Code enforces the rest: the next slot must be an open slot in the situation's plan (`PLANS`), bubbles ≤ 220 characters, options ≤ 40 characters (at most 4), only valid hours and path ids. "Skip this one" and "That's enough for now" belong to code, and code decides when the conversation is done. A rejected or failed turn is answered by the scripted engine (`mode: "fallback"`), so onboarding never stalls. Demo mode and no-key mode use the scripted engine, as before.
+- **Explore** (`/api/ai/paths`, `src/server/ai/orchestrators/paths.ts`). Code computes every number on the cards with `recommendPaths()`. The model (`path_insights` schema) ranks the three supported paths and writes each card's tag (from the existing five) and "Why it may fit" (≤ 300 characters). Invalid output falls back to the rule-based cards. Results are cached on the server for 60 s and in the store per `pathsKey(profile, skills, hours)`. `usePersonalPaths()` feeds `PathsScreen`, `PathDetailScreen` and `GoalScreen`, so all three agree.
+
 ## 8. Skill-evidence workflow
 
 The model **assesses** and code **decides** (`src/features/review/evidence.ts`).
@@ -145,7 +152,7 @@ The model **assesses** and code **decides** (`src/features/review/evidence.ts`).
 - **What's recorded:** every model call goes through `runModel`, which records `{ purpose, mode, model, ok, errorKind, durationMs, usage (input / cached / output / reasoning tokens), estimatedCostUsd, contextChars, truncated sections, notes }`.
 - **Notes** include proposals, rejected actions, rejected suggestions, unverified quotes, unassessed criteria and dedupe hits.
 - **Never recorded:** prompts, replies or user text.
-- **Purposes:** `coach`, `milestone_coach`, `project_coach`, `practice_eval`, `project_review`. Plan actions appear as `proposal:*` and `action_rejected:*` notes.
+- **Purposes:** `coach`, `milestone_coach`, `project_coach`, `practice_eval`, `project_review`, `onboarding`, `path_insights`. Plan actions appear as `proposal:*` and `action_rejected:*` notes.
 - **Cost:** computed from `CAREERAI_PRICING` (USD per 1M tokens, per model). A model without pricing reports `null`, never a guess, and the purpose total becomes unknown rather than understated.
 - **Sinks:** memory (500 events, default), `console` (one JSON line per request) or `off`. `GET /api/ai/telemetry` shows an aggregate per purpose; it's on in development and in production only with `CAREERAI_TELEMETRY_ENDPOINT=1`.
 - **Safeguards:**

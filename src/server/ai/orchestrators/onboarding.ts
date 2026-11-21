@@ -277,15 +277,15 @@ export async function onboardingTurn(rt: AIRuntime, req: OnboardingRequest, sign
   const started = Date.now();
   const { state, ctx } = toEngine(req);
 
-  // "That's enough for now" needs no model: the closing line is fixed.
-  if (req.input.kind === "finish") return { mode: rt.config.mode === "openai" ? "openai" : "mock", turn: { messages: [CLOSING_EARLY], nextSlot: null, chips: [], done: true } };
-
-  // Demo mode, or no key: the scripted engine (onboarding never blocks on AI).
+  // Demo mode, or no key: the scripted engine (onboarding never blocks on AI), with its usual typing delay.
   if (rt.config.mode !== "openai") {
     if (req.input.kind !== "start") await wait(rt.config.mockDelayMs, signal);
     recordMock(rt, "onboarding", started);
     return { mode: "mock", turn: respond(state, req.profile, req.skills, req.input) };
   }
+
+  // "That's enough for now" needs no model: the closing line is fixed.
+  if (req.input.kind === "finish") return { mode: "openai", turn: { messages: [CLOSING_EARLY], nextSlot: null, chips: [], done: true } };
 
   const notes: string[] = [`input:${req.input.kind}`];
   const input = buildOnboardingContext(req, ctx);

@@ -1,6 +1,6 @@
 # Design: AI-led onboarding chat and Explore paths
 
-Status: **Draft, awaiting approval**
+Status: **Approved and implemented**
 Branch: `claude/clever-volta-dmoeq3` (never `main`)
 Scope: `/start/chat` (prototype 03) and `/explore` (prototype 05), with `/explore/[pathId]` and `/goal` kept consistent.
 
@@ -255,27 +255,27 @@ There's a new AI purpose, `onboarding`, in `src/server/ai/config.ts`. It uses th
 
 | File | Change | Status |
 |---|---|---|
-| `src/features/onboarding/engine.ts` | export `openSlots()`, `canFinishEarly`, `CLOSING`, `CLOSING_EARLY` (no behaviour change) | drafted |
-| `src/features/onboarding/parse.ts` | export `CANONICAL_SKILLS` | drafted |
-| `src/server/ai/config.ts` | add purposes `onboarding`, `path_insights` | drafted |
-| `src/server/ai/schemas.ts` | add `OnboardingTurnSchema`, `OnboardingRequestIn`, `PathInsightsSchema`, `PathsRequestIn`, `FIT_TAGS`, `SLOT_IDS` | drafted |
-| `src/server/ai/policy.ts` | add `ONBOARDING_TASK`, `PATH_INSIGHTS_TASK` | drafted |
-| `src/server/ai/orchestrators/onboarding.ts` | **new**: `buildOnboardingContext`, `cleanPatch`, `validateOnboardingTurn`, `onboardingTurn` | drafted |
-| `src/server/ai/orchestrators/paths.ts` | **new**: `buildPathsContext`, `validatePathInsights`, `pathInsights` | to do |
-| `src/app/api/ai/onboarding/route.ts` | **new**: `handleAI(req, OnboardingRequestIn, onboardingTurn)` | to do |
-| `src/app/api/ai/paths/route.ts` | **new**: `handleAI(req, PathsRequestIn, pathInsights)` | to do |
-| `src/services/onboarding/index.ts` | add `createRemoteOnboarding()` (POST via `postAI`, local engine fallback on error); make it the default `onboardingCoach`; keep `createMockOnboarding` | to do |
-| `src/services/paths/index.ts` | **new**: `fetchPathInsights()` | to do |
-| `src/domain/types.ts` | `OnboardingAnswer.chips?: string[]` (the options shown when asked, for **Change my answer**) | to do |
-| `src/store/index.ts` | `startOnboarding`: set `onboardingPending` while the first turn loads. `onboardingStep`: save `chips` on the answer. `undoOnboardingAnswer`: restore those chips, then recompute **That's enough for now**. Add `pathInsights` and `requestPathInsights`. | to do |
-| `src/data/seed.ts` | `pathInsights: null` in fresh and demo data | to do |
-| `src/features/exploration/personalize.ts` | add `applyInsights()` and `toneFor(tag)` | to do |
-| `src/features/exploration/usePersonalPaths.ts` | **new** hook | to do |
-| `PathsScreen.tsx`, `PathDetailScreen.tsx`, `GoalScreen.tsx` | use the hook; skeleton while loading (PathsScreen only) | to do |
-| `e2e/fake-openai/server.mjs` | handle `onboarding_turn` and `path_insights` deterministically | to do |
-| `e2e/unit/ai-layer.spec.ts` | unit tests for the validators (see §8) | to do |
-| `e2e/ai/ai-onboarding.spec.ts` | **new**: end-to-end in `ai-*` projects against the fake API | to do |
-| `.env.example`, `README.md`, `docs/ai-architecture.md` | document the new purposes, routes and variable | to do |
+| `src/features/onboarding/engine.ts` | export `openSlots()`, `canFinishEarly`, `CLOSING`, `CLOSING_EARLY` (no behaviour change) | done |
+| `src/features/onboarding/parse.ts` | export `CANONICAL_SKILLS` | done |
+| `src/server/ai/config.ts` | add purposes `onboarding`, `path_insights` | done |
+| `src/server/ai/schemas.ts` | add `OnboardingTurnSchema`, `OnboardingRequestIn`, `PathInsightsSchema`, `PathsRequestIn`, `FIT_TAGS`, `SLOT_IDS` | done |
+| `src/server/ai/policy.ts` | add `ONBOARDING_TASK`, `PATH_INSIGHTS_TASK` | done |
+| `src/server/ai/orchestrators/onboarding.ts` | **new**: `buildOnboardingContext`, `cleanPatch`, `validateOnboardingTurn`, `onboardingTurn` | done |
+| `src/server/ai/orchestrators/paths.ts` | **new**: `buildPathsContext`, `validatePathInsights`, `pathInsights` | done |
+| `src/app/api/ai/onboarding/route.ts` | **new**: `handleAI(req, OnboardingRequestIn, onboardingTurn)` | done |
+| `src/app/api/ai/paths/route.ts` | **new**: `handleAI(req, PathsRequestIn, pathInsights)` | done |
+| `src/services/onboarding/index.ts` | add `createRemoteOnboarding()` (POST via `postAI`, local engine fallback on error); make it the default `onboardingCoach`; keep `createMockOnboarding` | done |
+| `src/services/paths/index.ts` | **new**: `fetchPathInsights()` | done |
+| `src/domain/types.ts` | `OnboardingAnswer.chips?: string[]` (the options shown when asked, for **Change my answer**) | done |
+| `src/store/index.ts` | `startOnboarding`: set `onboardingPending` while the first turn loads. `onboardingStep`: save `chips` on the answer. `undoOnboardingAnswer`: restore those chips, then recompute **That's enough for now**. Add `pathInsights` and `requestPathInsights`. | done |
+| `src/data/seed.ts` | `pathInsights: null` in fresh and demo data | done |
+| `src/features/exploration/personalize.ts` | add `applyInsights()` and `toneFor(tag)` | done |
+| `src/features/exploration/usePersonalPaths.ts` | **new** hook | done |
+| `PathsScreen.tsx`, `PathDetailScreen.tsx`, `GoalScreen.tsx` | use the hook; skeleton while loading (PathsScreen only) | done |
+| `e2e/fake-openai/server.mjs` | handle `onboarding_turn` and `path_insights` deterministically | done |
+| `e2e/unit/ai-layer.spec.ts` | unit tests for the validators (see §8) | done |
+| `e2e/ai/ai-onboarding.spec.ts` | **new**: end-to-end in `ai-*` projects against the fake API | done |
+| `.env.example`, `README.md`, `docs/ai-architecture.md` | document the new purposes, routes and variable | done |
 
 `OnboardingChat.tsx`, `SituationScreen.tsx`, `SnapshotScreen.tsx` and every `components/` file are **not modified**.
 
@@ -319,7 +319,18 @@ Acceptance:
 - One small model call per onboarding answer (about 8 per user) and one per Explore visit with a changed profile (cached). Opening the chat adds one call for the first question.
 - Reasoning effort is `low`, output is capped at 2000 tokens, and the timeout is the coach's (45 s). Telemetry records each call under `onboarding` and `path_insights`.
 
-## 10. Open questions (need a decision before implementation)
+## 10. Decisions
+
+Each open question below was resolved with its proposed option:
+
+1. When an AI call fails, the scripted engine answers that turn quietly.
+2. Explore shows skeleton cards while the AI answers.
+3. The AI writes the welcome and the first question.
+4. The paths stay fixed to the three supported ones.
+
+One detail found in testing: in demo mode, "That's enough for now" keeps the scripted 1.2 s typing delay, as before. With the AI, it's answered instantly without a model call.
+
+### Original open questions
 
 1. **Fallback when the AI fails.** Proposed: answer that turn with the scripted engine, without telling the user (the chat keeps flowing). The alternative is showing an error with a retry, as the coach does. The repo's rule "never silently fall back" applies to the coach when no key is configured; onboarding worked without AI before, so keeping it unblocked seems right.
 2. **Explore loading state.** Proposed: skeleton cards while the AI answers (usually 1–3 s). The alternative is to show the rule-based cards immediately and swap the text in when the AI replies, which means no wait but a visible text change.

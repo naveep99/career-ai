@@ -55,7 +55,7 @@ src/
   services/ai/       browser → CareerAI API client (never talks to an AI provider directly)
   server/ai/         server-only AI layer: config, context builder, policy, orchestrators, OpenAI provider,
                      telemetry, safeguards (see docs/ai-architecture.md)
-  app/api/ai/        route handlers: coach, evaluate, review, status, telemetry
+  app/api/ai/        route handlers: coach, evaluate, review, onboarding, paths, status, telemetry
   store/             Zustand store (single source of truth, persisted to localStorage)
 ```
 

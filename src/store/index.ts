@@ -22,7 +22,7 @@ import { getProject } from "@/data/projects";
 import { coach } from "@/services/coach";
 import type { CoachUserContext } from "@/services/coach/types";
 import { onboardingCoach, type OnboardingInput } from "@/services/onboarding";
-import { FINISH_EARLY, SKIP, withChips } from "@/features/onboarding/engine";
+import { FINISH_EARLY, SKIP, canFinishEarly, withChips } from "@/features/onboarding/engine";
 import { deriveFromAnswers, mergeReportedSkills, reportedSkill, skillId } from "@/features/onboarding/profile";
 import { generateRoadmap, roadmapWeeks, scheduleRoadmap } from "@/features/roadmap/generate";
 import { applyPlanAction, planFingerprint, previewAction, refreshSkillNotes, restoreMilestone, restorePhase, type ActionState } from "@/features/plan/actions";
@@ -31,6 +31,7 @@ import { getMilestoneContent } from "@/data/milestones";
 import { getPracticeSet } from "@/data/practice";
 import { evaluateWrittenRemote, evaluator, needsReviewer, reviewProjectRemote } from "@/services/evaluation";
 import { AIRequestError } from "@/services/ai/client";
+import { fetchPathInsights } from "@/services/paths";
 import { applyReviewToSkills, projectWork, workHash } from "@/features/review/evidence";
 import { practiceStats, projectStats, projectSteps } from "@/domain/selectors";
 import { recordPractice } from "@/features/skills/evidence";
@@ -126,6 +127,10 @@ interface Actions {
   requestProjectReview: (projectId: string) => Promise<void>;
   clearAiError: (key: string) => void;
 
+  /* explore */
+  /** AI ranking and wording for the Explore cards, for the inputs identified by `key` (see pathsKey). */
+  requestPathInsights: (key: string) => Promise<void>;
+
   /* coach */
   sendToCoach: (key: CoachContextKey, text: string, opts?: { title?: string; onEffect?: (e: CoachEffect) => void }) => Promise<void>;
   /** The user's decision on a proposed plan change. Applies it only on "apply". */
@@ -170,7 +175,7 @@ export const useAppStore = create<AppState>()(
           const turn = await onboardingCoach.respond(before, get().profile, reportedNames(get()), input);
           if (gen !== generation) return;
           const cur = get().onboarding;
-          const answers = turn.answer ? [...cur.answers, { ...turn.answer, id: uid(), messageIndex: userIndex }] : cur.answers;
+          const answers = turn.answer ? [...cur.answers, { ...turn.answer, id: uid(), messageIndex: userIndex, chips: before.chips }] : cur.answers;
           const next: OnboardingState = {
             ...cur,
             messages: [...cur.messages, ...turn.messages.map((t) => coachMsg(t))],
@@ -388,21 +393,27 @@ export const useAppStore = create<AppState>()(
           };
           set({
             onboarding: fresh,
+            onboardingPending: true,
             journey: s.journey.length ? s.journey : [{ id: uid(), text: "Started working with your coach", at: now() }],
           });
           const gen = generation;
-          void onboardingCoach.respond(fresh, s.profile, reportedNames(s), { kind: "start" }).then((turn) => {
-            if (gen !== generation) return;
-            set((cur) => ({
-              onboarding: {
-                ...cur.onboarding,
-                messages: turn.messages.map((t) => coachMsg(t)),
-                currentSlot: turn.nextSlot,
-                chips: turn.chips,
-                status: turn.done ? "done" : "in_progress",
-              },
-            }));
-          });
+          void onboardingCoach
+            .respond(fresh, s.profile, reportedNames(s), { kind: "start" })
+            .then((turn) => {
+              if (gen !== generation) return;
+              set((cur) => ({
+                onboarding: {
+                  ...cur.onboarding,
+                  messages: turn.messages.map((t) => coachMsg(t)),
+                  currentSlot: turn.nextSlot,
+                  chips: turn.chips,
+                  status: turn.done ? "done" : "in_progress",
+                },
+              }));
+            })
+            .finally(() => {
+              if (gen === generation) set({ onboardingPending: false });
+            });
         },
 
         answerOnboarding: (text) => {
@@ -436,7 +447,7 @@ export const useAppStore = create<AppState>()(
               ...rebuilt,
               messages: ob.messages.slice(0, last.messageIndex),
               currentSlot: last.slot,
-              chips: withChips(ctx, last.slot),
+              chips: last.chips ? [...last.chips.filter((c) => c !== FINISH_EARLY), ...(canFinishEarly(ctx, last.slot) ? [FINISH_EARLY] : [])] : withChips(ctx, last.slot),
               status: "in_progress",
             },
             ...derived,
@@ -850,6 +861,24 @@ export const useAppStore = create<AppState>()(
           delete aiErrors[key];
           return { aiErrors };
         }),
+
+        /* ---------------- explore ---------------- */
+
+        requestPathInsights: async (key) => {
+          const s = get();
+          if (s.aiPending.paths || s.pathInsights?.key === key) return;
+          setAi("paths", true);
+          const gen = generation;
+          try {
+            const res = await fetchPathInsights({ profile: s.profile, skills: s.skills, hours: s.hoursPerWeek });
+            if (gen !== generation) return;
+            set({ pathInsights: { key: res.key, paths: res.paths } });
+            setAi("paths", false);
+          } catch (err) {
+            // The cards fall back to the rule-based wording; nothing to show the user.
+            if (gen === generation) setAi("paths", false, aiMessage(err, "Couldn't personalise paths."));
+          }
+        },
 
         /* ---------------- coach ---------------- */
 

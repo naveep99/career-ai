@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useAppStore } from "@/store";
 import { MORE_PATHS } from "@/data/paths";
-import { recommendPaths, type PersonalPath } from "./personalize";
+import type { PersonalPath } from "./personalize";
+import { usePersonalPaths } from "./usePersonalPaths";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { PageHeader, Screen, ScrollBody } from "@/components/ui/Screen";
 import { Tag } from "@/components/ui/Badges";
 import { ButtonLink } from "@/components/ui/Button";
@@ -14,9 +16,7 @@ import { cn } from "@/lib/cn";
 /** Prototype 05. Three personalised directions; more on request, each discussable with the coach. */
 export function PathsScreen() {
   const profile = useAppStore((s) => s.profile);
-  const skills = useAppStore((s) => s.skills);
-  const hours = useAppStore((s) => s.hoursPerWeek);
-  const paths = recommendPaths(profile, skills, hours);
+  const { paths, loading } = usePersonalPaths();
   // undefined = default (the top recommendation); null = all collapsed. Derived at render time so it
   // follows the user's saved profile rather than the state at first (pre-hydration) render.
   const [openChoice, setOpen] = useState<string | null | undefined>(undefined);
@@ -35,10 +35,12 @@ export function PathsScreen() {
         <h1 className="mx-1 my-0 font-display text-[28px] leading-[1.12] font-extrabold tracking-[-0.025em]">You have more options than you think.</h1>
         <p className="mx-1 mt-2.5 mb-5 text-[15px] leading-[1.5] text-sub">{intro}</p>
 
-        <div className="flex flex-col gap-3">
-          {paths.map((p) => (
-            <PathCard key={p.path.id} p={p} open={open === p.path.id} onToggle={() => setOpen(open === p.path.id ? null : p.path.id)} topName={paths[0].path.name} />
-          ))}
+        <div className="flex flex-col gap-3" aria-busy={loading || undefined}>
+          {loading
+            ? paths.map((p) => <PathCardSkeleton key={p.path.id} />)
+            : paths.map((p) => (
+                <PathCard key={p.path.id} p={p} open={open === p.path.id} onToggle={() => setOpen(open === p.path.id ? null : p.path.id)} topName={paths[0].path.name} />
+              ))}
         </div>
         <p className="mx-1 mt-3 mb-0 text-[12.5px] leading-[1.45] text-sub">
           Time and difficulty are estimates based on what you&apos;ve told me and your weekly hours, not guarantees.
@@ -90,6 +92,19 @@ export function PathsScreen() {
         />
       )}
     </Screen>
+  );
+}
+
+/** Same footprint as a collapsed PathCard, while the coach personalises the paths. */
+function PathCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 rounded-[20px] bg-surface p-[18px]" role="presentation">
+      <Skeleton className="h-5 w-24 rounded-full" />
+      <Skeleton className="h-6 w-44" />
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-4 w-56" />
+    </div>
   );
 }
 

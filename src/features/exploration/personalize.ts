@@ -8,6 +8,7 @@ import type { Tone } from "@/components/ui/Badges";
 import { CAREER_PATHS } from "@/data/paths";
 import { hasSkill } from "@/features/onboarding/profile";
 import { durationLabel, generateRoadmap, roadmapWeeks } from "@/features/roadmap/generate";
+import { shortHash } from "@/features/plan/actions";
 
 export interface PersonalPath {
   path: CareerPath;
@@ -131,4 +132,38 @@ export function comparisonRows(a: PersonalPath, b: PersonalPath) {
     { k: "Transition (est.)", a: `${a.difficultyLabel} · ~${a.weeks} wks`, b: `${b.difficultyLabel} · ~${b.weeks} wks` },
     { k: "Growth path", a: a.path.growthPath, b: b.path.growthPath },
   ];
+}
+
+/* ---------------- AI insights (order, tag and "why it may fit" from the AI) ---------------- */
+
+export const FIT_TAG_TONES: Record<string, Tone> = {
+  "Strongest fit": "clay",
+  "You asked about this": "info",
+  "Closest to now": "info",
+  "Longer stretch": "muted",
+  "Worth a look": "muted",
+};
+
+export interface PathInsight {
+  id: string;
+  fitTag: string;
+  whyFit: string;
+}
+
+/** Identifies the inputs the Explore cards depend on, so AI insights are reused only for the same inputs. */
+export function pathsKey(profile: Profile, skills: Skill[], hours: HoursPerWeek): string {
+  const p = profile;
+  const sk = skills.filter((s) => s.status !== "developing").map((s) => `${s.name}:${s.status}`).sort();
+  return shortHash(JSON.stringify([p.role, p.yearsExperience, p.industry, p.dayToDay, p.enjoys, p.blockers, p.wants, p.interests, p.targetPathIds, p.learningStyle, sk, hours]));
+}
+
+/** The rule-based cards, re-ordered and re-worded by AI insights. Numbers stay computed. */
+export function applyInsights(base: PersonalPath[], insights: PathInsight[]): PersonalPath[] {
+  const byId = new Map(base.map((b) => [b.path.id, b]));
+  const ordered = insights.map((i) => byId.get(i.id)).filter((b): b is PersonalPath => !!b);
+  if (ordered.length !== base.length) return base;
+  return ordered.map((b, idx) => {
+    const ins = insights[idx];
+    return { ...b, fitTag: ins.fitTag, tagTone: FIT_TAG_TONES[ins.fitTag] ?? "muted", whyFit: ins.whyFit || b.whyFit };
+  });
 }

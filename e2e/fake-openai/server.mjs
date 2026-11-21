@@ -113,10 +113,51 @@ function projectReview(input) {
   };
 }
 
+function onboardingTurn(input) {
+  const open = (match(input, /## Questions still open \(choose nextSlot from these\)\n(.+)/) ?? "").trim();
+  const slots = open.startsWith("none") ? [] : open.split(",").map((x) => x.trim()).filter(Boolean);
+  const current = match(input, /\nSlot: (\w+) —/);
+  const msg = untrusted(input, "user_message").trim();
+  const starting = input.includes("The conversation is starting.");
+  const skipped = input.includes('The user tapped "Skip this one"');
+  const patch = { role: null, yearsExperience: null, industry: null, dayToDay: null, skills: [], enjoys: [], blockers: [], wants: [], interests: [], targetPathIds: [], learningStyle: null, hours: null };
+  const next = slots[0] ?? null;
+  const ask = next ? `FAKE-AI question about ${next}?` : "FAKE-AI: I've pulled together what I understand so far.";
+  const options = next ? [`FAKE ${next} one`, `FAKE ${next} two`, `FAKE ${next} three`] : [];
+  if (/\[too-long\]/.test(msg)) return { kind: "answer", messages: ["x".repeat(400)], patch, nextSlot: next, options };
+  if (/\[bad-slot\]/.test(msg)) return { kind: "answer", messages: [ask], patch, nextSlot: "not-a-slot-in-plan", options };
+  if (starting) return { kind: "answer", messages: ["FAKE-AI welcome.", ask], patch, nextSlot: next, options };
+  if (skipped) return { kind: "answer", messages: ["FAKE-AI: No problem.", ask], patch, nextSlot: next, options };
+  if (/\?\s*$/.test(msg)) return { kind: "question", messages: ["FAKE-AI answers your question.", `FAKE-AI question about ${current}?`], patch, nextSlot: current, options: [`FAKE ${current} one`, `FAKE ${current} two`] };
+  if (/^idk$/i.test(msg)) return { kind: "unclear", messages: [`FAKE-AI clarify ${current}?`], patch, nextSlot: current, options: [`FAKE ${current} one`, `FAKE ${current} two`] };
+  const field = { role: "role", experience: "yearsExperience", industry: "industry", dayToDay: "dayToDay", learningStyle: "learningStyle" }[current];
+  if (field) patch[field] = msg;
+  if (current === "skills") patch.skills = [msg];
+  if (current === "enjoys") patch.enjoys = [msg];
+  if (current === "frustrations") patch.blockers = [msg];
+  if (current === "aspirations") patch.wants = [msg];
+  if (current === "directions") {
+    patch.interests = [msg];
+    if (/product/i.test(msg)) patch.targetPathIds = ["product-analyst"];
+  }
+  if (current === "hours") {
+    const n = Number(match(msg, /(\d+)/) ?? NaN);
+    patch.hours = Number.isFinite(n) ? (n <= 3 ? 3 : n <= 6 ? 5 : 8) : null;
+  }
+  return { kind: "answer", messages: [`FAKE-AI noted your ${current}.`, ask], patch, nextSlot: next, options };
+}
+
+function pathInsights(input) {
+  // Reverse the listed order, so tests can tell the ranking came from the AI.
+  const ids = [...input.matchAll(/\[id ([\w-]+)\]/g)].map((m) => m[1]).reverse();
+  return { paths: ids.map((id, i) => ({ id, fitTag: i === 0 ? "Strongest fit" : "Worth a look", whyFit: `FAKE-AI why ${id} fits you.` })) };
+}
+
 function respond(body) {
   const input = typeof body.input === "string" ? body.input : JSON.stringify(body.input);
   const name = body.text?.format?.name;
-  const data = name === "coach_turn" ? coachTurn(input) : name === "practice_evaluation" ? practiceEval(input) : name === "project_review" ? projectReview(input) : { error: "unknown format" };
+  const handlers = { coach_turn: coachTurn, practice_evaluation: practiceEval, project_review: projectReview, onboarding_turn: onboardingTurn, path_insights: pathInsights };
+  const data = handlers[name] ? handlers[name](input) : { error: "unknown format" };
   return data;
 }
 
