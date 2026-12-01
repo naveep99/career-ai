@@ -39,7 +39,6 @@
     ".next-ai/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules",
-    "swrn"
+    "node_modules"
   ]
 }
